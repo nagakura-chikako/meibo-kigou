@@ -1,0 +1,19 @@
+{
+  "name": "meibo-kigou",
+  "version": "0.1.0",
+  "description": "Offline roster pseudonymizer for teachers: replace student names/IDs with per-course codes before handing grade files to AI, then restore them locally.",
+  "license": "MIT",
+  "private": true,
+  "main": "src/core.js",
+  "files": ["src/core.js", "src/xlsx.js", "meibo-kigou.html"],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/check-no-network.mjs",
+    "test": "node --test test/core.test.mjs && node tools/check-no-network.mjs",
+    "e2e": "node test/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  },
+  "engines": { "node": ">=18" }
+}

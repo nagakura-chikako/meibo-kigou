@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名簿記号化（成績用）</title>
+<style>
+:root { --ink:#2b2b33; --muted:#77737d; --line:#e4e0e8; --bg:#faf8fb; --accent:#6b3fa0; --ok:#2f7d4f; --warn:#a86a00; --err:#b3261e; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; color:var(--ink); background:var(--bg); font-size:15px; line-height:1.6; }
+header { background:#fff; border-bottom:1px solid var(--line); padding:14px 20px 8px; }
+h1 { font-size:19px; margin:0 0 2px; letter-spacing:.02em; }
+h1 small { font-weight:normal; color:var(--muted); font-size:12px; margin-left:8px; }
+main { max-width:980px; margin:0 auto; padding:16px 20px 60px; }
+nav { display:flex; gap:4px; margin-top:10px; }
+nav button { border:1px solid var(--line); border-bottom:none; background:#f1edf5; border-radius:8px 8px 0 0; padding:7px 16px; font-size:14px; cursor:pointer; color:var(--ink); }
+nav button.on { background:var(--bg); font-weight:bold; color:var(--accent); }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0; }
+button, .filebtn { font:inherit; font-size:14px; border:1px solid #cfc8d8; background:#fff; border-radius:7px; padding:6px 12px; cursor:pointer; color:var(--ink); }
+button:hover, .filebtn:hover { border-color:var(--accent); }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button.link { border:none; background:none; color:var(--accent); text-decoration:underline; padding:2px 4px; }
+button.danger { color:var(--err); }
+.filebtn input[type=file] { display:none !important; }
+.filebtn { display:inline-block; background:#f6f1fb; border-style:dashed; }
+select, input, textarea { font:inherit; font-size:14px; padding:5px 8px; border:1px solid #cfc8d8; border-radius:6px; background:#fff; }
+textarea { width:100%; }
+label { display:block; margin:8px 0; }
+label > input:not([type=checkbox]), label > textarea { display:block; width:100%; margin-top:3px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:14px 0; }
+.guard { border-width:2px; }
+.msg { border-radius:8px; padding:8px 12px; margin:8px 0; font-size:14px; }
+.msg.info { background:#f2f0f6; }
+.msg.ok { background:#e8f4ec; color:var(--ok); font-weight:bold; }
+.msg.warn { background:#fff4e0; color:#6d4700; }
+.msg.error { background:#fde8e6; color:var(--err); }
+.msg ul { margin:6px 0 4px 1.2em; padding:0; font-weight:normal; }
+ul.plain { list-style:none; margin-left:0; }
+table.grid { border-collapse:collapse; width:100%; margin:8px 0; }
+.grid th, .grid td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+.grid th { background:#f4f1f7; font-weight:normal; color:var(--muted); font-size:13px; }
+.grid tr.role-keep td:first-child { border-left:4px solid var(--ok); }
+.grid tr.role-pending td { background:#fff4e0; } .grid tr.role-pending td:first-child { border-left:4px solid var(--warn); font-weight:bold; }
+.grid tr.role-id td:first-child, .grid tr.role-name td:first-child, .grid tr.role-kana td:first-child, .grid tr.role-drop td:first-child { border-left:4px solid var(--err); color:var(--muted); }
+.scroll { max-height:420px; overflow:auto; border-radius:8px; }
+.small { font-size:13px; } .muted { color:var(--muted); }
+.code { font-family: ui-monospace, Menlo, monospace; font-weight:bold; }
+.tag { display:inline-block; font-size:12px; border-radius:10px; padding:1px 8px; margin-left:6px; }
+.tag.warn { background:#fff4e0; color:#6d4700; }
+#classbar { margin-top:8px; }
+dialog { border:1px solid var(--line); border-radius:12px; width:min(520px, 92vw); }
+dialog::backdrop { background:rgba(40,30,50,.35); }
+.offline { font-size:12px; color:var(--ok); }
+.ver { font-size:12px; font-weight:normal; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>名簿記号化 <span id="version" class="ver"></span><small>成績を AI に手伝ってもらうための仮名化ツール</small></h1>
+  <div class="offline">● このページはインターネットに接続しません。ファイルはこのパソコンの中だけで処理されます。</div>
+  <div id="classbar"></div>
+  <nav>
+    <button class="on" data-tab="tab-register">① 名簿を登録</button>
+    <button data-tab="tab-convert">② AI用に書き出す</button>
+    <button data-tab="tab-restore">③ 元に戻す</button>
+  </nav>
+</header>
+<main>
+  <section class="tab" id="tab-register"></section>
+  <section class="tab" id="tab-convert" hidden></section>
+  <section class="tab" id="tab-restore" hidden></section>
+  <p class="small muted" style="margin-top:40px">AI に渡すのは【AI用】のファイルだけ。【対応表】と【学内用】のファイルは渡さない。<br>meibo-kigou — MIT License. 使い方は同梱の README をご覧ください。</p>
+</main>
+<dialog id="settings"></dialog>
+<script>/*@include vendor/jszip.min.js*/</script>
+<script>/*@include src/core.js*/</script>
+<script>/*@include src/xlsx.js*/</script>
+<script>/*@include src/app.js*/</script>
+</body>
+</html>
